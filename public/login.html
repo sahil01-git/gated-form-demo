@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login</title>
+  <style>
+    body { font-family: system-ui, Arial; max-width: 520px; margin: 40px auto; }
+    form { display: grid; gap: 10px; }
+    input, button { padding: 10px; }
+    button { background: #1f6feb; color: white; border: 0; cursor: pointer; }
+    .msg { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Login</h1>
+  <form id="f">
+    <label>Email <input name="email" type="email" required /></label>
+    <label>Password <input name="password" type="password" required /></label>
+    <button type="submit">Login</button>
+  </form>
+  <div class="msg" id="m"></div>
+  <p>No account? <a href="register.html">Register</a></p>
+
+  <script>
+    const f = document.getElementById('f');
+    const m = document.getElementById('m');
+
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      m.textContent = 'Logging in...';
+      const data = {
+        email: f.email.value.trim(),
+        password: f.password.value
+      };
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const out = await res.json();
+        if (!res.ok) m.textContent = '❌ ' + (out.message || 'Login failed');
+        else {
+          m.textContent = '✅ ' + out.message + ' Redirecting to form...';
+          setTimeout(() => (window.location.href = 'form.html'), 1200);
+        }
+      } catch {
+        m.textContent = '❌ Network error';
+      }
+    });
+  </script>
+</body>
+</html>
